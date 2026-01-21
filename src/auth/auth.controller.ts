@@ -25,7 +25,9 @@ export class AuthController {
     try {
       return await this.authService.login(loginDto.username, loginDto.password);
     } catch (error) {
-      this.logger.error(`Login failed: ${error.message}`);
+      const errorMessage =
+        error instanceof Error ? error.message : 'Unknown error';
+      this.logger.error(`Login failed: ${errorMessage}`);
       throw new HttpException(
         {
           status: HttpStatus.UNAUTHORIZED,

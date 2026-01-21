@@ -15,7 +15,7 @@ export class AuthService {
   ): Promise<boolean> {
     try {
       // Gọi API kiểm tra mật khẩu với phương thức GET và tham số query đúng
-      this.logger.error(`${username} - ${password}`);
+      this.logger.log(`Validating credentials for: ${username}`);
       const response = await axios.get(
         'https://api.toolhub.app/hust/KiemTraMatKhau',
         {
@@ -29,7 +29,9 @@ export class AuthService {
       // Kiểm tra kết quả
       return response.data === 1;
     } catch (error) {
-      this.logger.error(`Error validating credentials: ${error.message}`);
+      const errorMessage =
+        error instanceof Error ? error.message : 'Unknown error';
+      this.logger.error(`Error validating credentials: ${errorMessage}`);
       return false;
     }
   }

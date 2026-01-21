@@ -57,7 +57,7 @@ export class MqttService implements OnModuleInit, OnModuleDestroy {
 
     return new Promise<void>((resolve, reject) => {
       this.client.on('connect', () => {
-        this.logger.log('Connected to HiveMQ Cloud');
+        this.logger.log('Connected to MQTT server');
         this.client.subscribe([topic], () => {
           this.logger.log(`Subscribed to topic '${topic}'`);
         });

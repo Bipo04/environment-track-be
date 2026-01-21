@@ -15,29 +15,30 @@ export class MqttController implements OnModuleInit {
     private readonly dataService: DataService, // Inject DataService
   ) {}
 
-  async onModuleInit(): Promise<void> {
+  onModuleInit(): void {
     this.logger.log('Initializing MQTT message handler...');
 
     this.mqttService.connected$.pipe(take(1)).subscribe(() => {
-      this.mqttService.getClient().on('message', async (topic, payload) => {
-        // Thêm async
+      this.mqttService.getClient().on('message', (topic, payload) => {
         this.logger.log(
           `Received message from ${topic}: ${payload.toString()}`,
         );
 
-        try {
-          const data = JSON.parse(payload.toString());
+        void (async () => {
+          try {
+            const data = JSON.parse(payload.toString()) as Record<string, any>;
 
-          // Lưu dữ liệu vào MongoDB
-          await this.dataService.saveData(data); // Gọi DataService để lưu
+            // Lưu dữ liệu vào MongoDB
+            await this.dataService.saveData(data);
 
-          this.websocketGateway.emit('mqttData', data);
-          this.logger.log(
-            'Data sent to WebSocket clients and saved to MongoDB.',
-          );
-        } catch (error) {
-          this.logger.error('Error processing MQTT message:', error);
-        }
+            this.websocketGateway.emit('mqttData', data);
+            this.logger.log(
+              'Data sent to WebSocket clients and saved to MongoDB.',
+            );
+          } catch (error) {
+            this.logger.error('Error processing MQTT message:', error);
+          }
+        })();
       });
     });
   }
